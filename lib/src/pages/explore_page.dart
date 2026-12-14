@@ -27,7 +27,10 @@ class ExplorePage extends StatelessWidget {
       child: Scaffold(
         backgroundColor: const Color(0xFFF9FAFB),
         appBar: AppBar(
-          title: const Text('Explorar', style: TextStyle(fontWeight: FontWeight.bold)),
+          title: const Text(
+            'Explorar',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
           backgroundColor: const Color(0xFFF9FAFB),
           scrolledUnderElevation: 0,
           elevation: 0,
@@ -49,8 +52,16 @@ class ExplorePage extends StatelessWidget {
           children: [
             _buildEventsList(context, provider),
             _buildCollectionsGrid(context, provider),
-            _buildAuthorsList(context, provider.groupByAuthor, provider.sortedAuthors),
-            _buildSourcesList(context, provider.groupBySource, provider.sortedSources),
+            _buildAuthorsList(
+              context,
+              provider.groupByAuthor,
+              provider.sortedAuthors,
+            ),
+            _buildSourcesList(
+              context,
+              provider.groupBySource,
+              provider.sortedSources,
+            ),
             _buildTagsGrid(context, provider.groupByTag, provider.sortedTags),
           ],
         ),
@@ -91,8 +102,19 @@ class ExplorePage extends StatelessWidget {
 
   String _formatShortDate(DateTime d) {
     const months = [
-      '', 'ene', 'feb', 'mar', 'abr', 'may', 'jun',
-      'jul', 'ago', 'sep', 'oct', 'nov', 'dic',
+      '',
+      'ene',
+      'feb',
+      'mar',
+      'abr',
+      'may',
+      'jun',
+      'jul',
+      'ago',
+      'sep',
+      'oct',
+      'nov',
+      'dic',
     ];
     return '${d.day} ${months[d.month]} ${d.year}';
   }
@@ -128,7 +150,8 @@ class ExplorePage extends StatelessWidget {
         if (activeEvents.isNotEmpty) ...[
           _buildEventsSectionTitle('EN CURSO AHORA'),
           const SizedBox(height: 10),
-          for (final ev in activeEvents) _buildEventCard(context, ev, isHero: true),
+          for (final ev in activeEvents)
+            _buildEventCard(context, ev, isHero: true),
           const SizedBox(height: 18),
         ],
         if (currentCycleUpcoming.isNotEmpty) ...[
@@ -180,7 +203,8 @@ class ExplorePage extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 10),
                     child: Column(
                       children: [
-                        for (final ev in entry.value) _buildEventCard(context, ev),
+                        for (final ev in entry.value)
+                          _buildEventCard(context, ev),
                       ],
                     ),
                   ),
@@ -214,9 +238,10 @@ class ExplorePage extends StatelessWidget {
     final statusLabel = ev.isActive
         ? 'EN CURSO'
         : ev.isCompleted
-            ? 'COMPLETADO'
-            : 'PRÓXIMO';
-    final dateRange = '${_formatShortDate(ev.startDate)} – ${_formatShortDate(ev.endDate)}';
+        ? 'COMPLETADO'
+        : 'PRÓXIMO';
+    final dateRange =
+        '${_formatShortDate(ev.startDate)} – ${_formatShortDate(ev.endDate)}';
     final progress = ev.allQuotes.isEmpty
         ? 0.0
         : (ev.unlockedQuotes.length / ev.allQuotes.length).clamp(0.0, 1.0);
@@ -227,7 +252,9 @@ class ExplorePage extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: ev.isActive ? accent.withValues(alpha: 0.5) : Colors.grey.shade200,
+          color: ev.isActive
+              ? accent.withValues(alpha: 0.5)
+              : Colors.grey.shade200,
           width: isHero ? 1.6 : 1.0,
         ),
         boxShadow: [
@@ -263,7 +290,11 @@ class ExplorePage extends StatelessWidget {
                         color: accent.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(14),
                       ),
-                      child: Icon(_eventIconFromKey(ev.iconKey), color: accent, size: 22),
+                      child: Icon(
+                        _eventIconFromKey(ev.iconKey),
+                        color: accent,
+                        size: 22,
+                      ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -291,13 +322,16 @@ class ExplorePage extends StatelessWidget {
                       ),
                     ),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: ev.isActive
                             ? accent
                             : ev.isCompleted
-                                ? Colors.grey.shade200
-                                : accent.withValues(alpha: 0.10),
+                            ? Colors.grey.shade200
+                            : accent.withValues(alpha: 0.10),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
@@ -309,8 +343,8 @@ class ExplorePage extends StatelessWidget {
                           color: ev.isActive
                               ? Colors.white
                               : ev.isCompleted
-                                  ? Colors.grey.shade700
-                                  : accent,
+                              ? Colors.grey.shade700
+                              : accent,
                         ),
                       ),
                     ),
@@ -351,7 +385,11 @@ class ExplorePage extends StatelessWidget {
                         color: accent,
                       ),
                     ),
-                    const Icon(Icons.arrow_forward_ios, size: 14, color: Colors.black26),
+                    const Icon(
+                      Icons.arrow_forward_ios,
+                      size: 14,
+                      color: Colors.black26,
+                    ),
                   ],
                 ),
               ],
@@ -362,8 +400,18 @@ class ExplorePage extends StatelessWidget {
     );
   }
 
-  Widget _buildAuthorsList(BuildContext context, Map<String, List<Quote>> data, List<String> sortedKeys) {
-    if (sortedKeys.isEmpty) return const EmptyStateWidget(title: 'Explorar', message: 'No hay autores', icon: Icons.person_off);
+  Widget _buildAuthorsList(
+    BuildContext context,
+    Map<String, List<Quote>> data,
+    List<String> sortedKeys,
+  ) {
+    if (sortedKeys.isEmpty) {
+      return const EmptyStateWidget(
+        title: 'Explorar',
+        message: 'No hay autores',
+        icon: Icons.person_off,
+      );
+    }
 
     return ListView.builder(
       padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
@@ -373,7 +421,12 @@ class ExplorePage extends StatelessWidget {
         final list = data[key]!;
         // Generate a stable color based on author name
         final colorHue = (key.hashCode % 360).toDouble();
-        final avatarColor = HSLColor.fromAHSL(1.0, colorHue, 0.6, 0.8).toColor();
+        final avatarColor = HSLColor.fromAHSL(
+          1.0,
+          colorHue,
+          0.6,
+          0.8,
+        ).toColor();
 
         return Container(
           margin: const EdgeInsets.only(bottom: 12),
@@ -381,31 +434,63 @@ class ExplorePage extends StatelessWidget {
             color: Colors.white,
             borderRadius: BorderRadius.circular(16),
             boxShadow: [
-              BoxShadow(color: Colors.black.withValues(alpha: 0.03), blurRadius: 10, offset: const Offset(0, 4)),
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.03),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
             ],
           ),
           child: ListTile(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 8,
+            ),
             leading: CircleAvatar(
               radius: 24,
               backgroundColor: avatarColor,
               child: Text(
                 key.isNotEmpty ? key.substring(0, 1).toUpperCase() : '?',
-                style: const TextStyle(color: Colors.black87, fontWeight: FontWeight.bold, fontSize: 18),
+                style: const TextStyle(
+                  color: Colors.black87,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 18,
+                ),
               ),
             ),
-            title: Text(key, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
-            subtitle: Text('${list.length} frase${list.length > 1 ? 's' : ''}', style: TextStyle(color: Colors.grey.shade600)),
-            trailing: const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.black26),
-            onTap: () => _openListByKey(context: context, title: key, quotes: list),
+            title: Text(
+              key,
+              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
+            ),
+            subtitle: Text(
+              '${list.length} frase${list.length > 1 ? 's' : ''}',
+              style: TextStyle(color: Colors.grey.shade600),
+            ),
+            trailing: const Icon(
+              Icons.arrow_forward_ios,
+              size: 16,
+              color: Colors.black26,
+            ),
+            onTap: () =>
+                _openListByKey(context: context, title: key, quotes: list),
           ),
         );
       },
     );
   }
 
-  Widget _buildSourcesList(BuildContext context, Map<String, List<Quote>> data, List<String> sortedKeys) {
-    if (sortedKeys.isEmpty) return const EmptyStateWidget(title: 'Explorar', message: 'No hay orígenes', icon: Icons.menu_book);
+  Widget _buildSourcesList(
+    BuildContext context,
+    Map<String, List<Quote>> data,
+    List<String> sortedKeys,
+  ) {
+    if (sortedKeys.isEmpty) {
+      return const EmptyStateWidget(
+        title: 'Explorar',
+        message: 'No hay orígenes',
+        icon: Icons.menu_book,
+      );
+    }
 
     return ListView.builder(
       padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
@@ -422,24 +507,54 @@ class ExplorePage extends StatelessWidget {
             border: Border.all(color: Colors.grey.shade200),
           ),
           child: ListTile(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 8,
+            ),
             leading: Container(
               padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: Colors.blueGrey.shade50, borderRadius: BorderRadius.circular(12)),
-              child: Icon(Icons.menu_book_rounded, color: Colors.blueGrey.shade700),
+              decoration: BoxDecoration(
+                color: Colors.blueGrey.shade50,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(
+                Icons.menu_book_rounded,
+                color: Colors.blueGrey.shade700,
+              ),
             ),
-            title: Text(key, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
-            subtitle: Text('${list.length} frase${list.length > 1 ? 's' : ''}', style: TextStyle(color: Colors.grey.shade600)),
-            trailing: const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.black26),
-            onTap: () => _openListByKey(context: context, title: key, quotes: list),
+            title: Text(
+              key,
+              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
+            ),
+            subtitle: Text(
+              '${list.length} frase${list.length > 1 ? 's' : ''}',
+              style: TextStyle(color: Colors.grey.shade600),
+            ),
+            trailing: const Icon(
+              Icons.arrow_forward_ios,
+              size: 16,
+              color: Colors.black26,
+            ),
+            onTap: () =>
+                _openListByKey(context: context, title: key, quotes: list),
           ),
         );
       },
     );
   }
 
-  Widget _buildTagsGrid(BuildContext context, Map<String, List<Quote>> data, List<String> sortedKeys) {
-    if (sortedKeys.isEmpty) return const EmptyStateWidget(title: 'Explorar', message: 'No hay temas', icon: Icons.tag);
+  Widget _buildTagsGrid(
+    BuildContext context,
+    Map<String, List<Quote>> data,
+    List<String> sortedKeys,
+  ) {
+    if (sortedKeys.isEmpty) {
+      return const EmptyStateWidget(
+        title: 'Explorar',
+        message: 'No hay temas',
+        icon: Icons.tag,
+      );
+    }
 
     return GridView.builder(
       padding: const EdgeInsets.all(16),
@@ -458,14 +573,19 @@ class ExplorePage extends StatelessWidget {
         final textColor = HSLColor.fromAHSL(1.0, colorHue, 0.8, 0.3).toColor();
 
         return InkWell(
-          onTap: () => _openListByKey(context: context, title: '#$key', quotes: list),
+          onTap: () =>
+              _openListByKey(context: context, title: '#$key', quotes: list),
           borderRadius: BorderRadius.circular(20),
           child: Container(
             decoration: BoxDecoration(
               color: cardColor,
               borderRadius: BorderRadius.circular(20),
               boxShadow: [
-                BoxShadow(color: cardColor.withValues(alpha: 0.3), blurRadius: 8, offset: const Offset(0, 4)),
+                BoxShadow(
+                  color: cardColor.withValues(alpha: 0.3),
+                  blurRadius: 8,
+                  offset: const Offset(0, 4),
+                ),
               ],
             ),
             padding: const EdgeInsets.all(16),
@@ -473,18 +593,30 @@ class ExplorePage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.tag, color: textColor.withValues(alpha: 0.5), size: 28),
+                Icon(
+                  Icons.tag,
+                  color: textColor.withValues(alpha: 0.5),
+                  size: 28,
+                ),
                 const Spacer(),
                 Text(
                   key,
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: textColor),
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 18,
+                    color: textColor,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 4),
                 Text(
                   '${list.length} frase${list.length > 1 ? 's' : ''}',
-                  style: TextStyle(fontWeight: FontWeight.w500, fontSize: 13, color: textColor.withValues(alpha: 0.8)),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w500,
+                    fontSize: 13,
+                    color: textColor.withValues(alpha: 0.8),
+                  ),
                 ),
               ],
             ),
@@ -494,8 +626,17 @@ class ExplorePage extends StatelessWidget {
     );
   }
 
-  void _openListByKey({required BuildContext context, required String title, required List<Quote> quotes}) {
-    Navigator.push(context, MaterialPageRoute(builder: (_) => _ListByKeyPage(title: title, quotes: quotes)));
+  void _openListByKey({
+    required BuildContext context,
+    required String title,
+    required List<Quote> quotes,
+  }) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => _ListByKeyPage(title: title, quotes: quotes),
+      ),
+    );
   }
 
   Widget _buildCollectionsGrid(BuildContext context, QuotesProvider provider) {
@@ -514,17 +655,20 @@ class ExplorePage extends StatelessWidget {
         if (index == 0) {
           return _buildCreateCollectionCard(context, provider);
         }
-        
+
         final collection = collections[index - 1];
-        final quotes = provider.quotes.where((q) => collection.quoteIds.contains(q.id)).toList();
-        
+        final quotes = provider.quotes
+            .where((q) => collection.quoteIds.contains(q.id))
+            .toList();
+
         return InkWell(
           onTap: () => _openListByKey(
-            context: context, 
-            title: collection.name, 
+            context: context,
+            title: collection.name,
             quotes: quotes,
           ),
-          onLongPress: () => _showCollectionOptions(context, provider, collection),
+          onLongPress: () =>
+              _showCollectionOptions(context, provider, collection),
           borderRadius: BorderRadius.circular(20),
           child: Container(
             decoration: BoxDecoration(
@@ -532,9 +676,9 @@ class ExplorePage extends StatelessWidget {
               borderRadius: BorderRadius.circular(20),
               boxShadow: [
                 BoxShadow(
-                  color: collection.color.withValues(alpha: 0.3), 
-                  blurRadius: 8, 
-                  offset: const Offset(0, 4)
+                  color: collection.color.withValues(alpha: 0.3),
+                  blurRadius: 8,
+                  offset: const Offset(0, 4),
                 ),
               ],
             ),
@@ -543,18 +687,30 @@ class ExplorePage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.folder_outlined, color: Colors.white70, size: 32),
+                const Icon(
+                  Icons.folder_outlined,
+                  color: Colors.white70,
+                  size: 32,
+                ),
                 const Spacer(),
                 Text(
                   collection.name,
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.white),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 18,
+                    color: Colors.white,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 4),
                 Text(
                   '${quotes.length} frase${quotes.length != 1 ? 's' : ''}',
-                  style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 13, color: Colors.white70),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w500,
+                    fontSize: 13,
+                    color: Colors.white70,
+                  ),
                 ),
               ],
             ),
@@ -564,7 +720,10 @@ class ExplorePage extends StatelessWidget {
     );
   }
 
-  Widget _buildCreateCollectionCard(BuildContext context, QuotesProvider provider) {
+  Widget _buildCreateCollectionCard(
+    BuildContext context,
+    QuotesProvider provider,
+  ) {
     return InkWell(
       onTap: () => _showCreateCollectionModal(context, provider),
       borderRadius: BorderRadius.circular(20),
@@ -572,7 +731,11 @@ class ExplorePage extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: Colors.grey.shade300, width: 2, style: BorderStyle.solid),
+          border: Border.all(
+            color: Colors.grey.shade300,
+            width: 2,
+            style: BorderStyle.solid,
+          ),
         ),
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -582,7 +745,11 @@ class ExplorePage extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               'Nueva',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.grey.shade600),
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 16,
+                color: Colors.grey.shade600,
+              ),
             ),
           ],
         ),
@@ -590,7 +757,10 @@ class ExplorePage extends StatelessWidget {
     );
   }
 
-  void _showCreateCollectionModal(BuildContext context, QuotesProvider provider) {
+  void _showCreateCollectionModal(
+    BuildContext context,
+    QuotesProvider provider,
+  ) {
     final formKey = GlobalKey<FormState>();
     final nameController = TextEditingController();
     Color selectedColor = Colors.blueGrey;
@@ -598,14 +768,18 @@ class ExplorePage extends StatelessWidget {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
       builder: (ctx) {
         return StatefulBuilder(
           builder: (context, setState) {
             return Padding(
               padding: EdgeInsets.only(
                 bottom: MediaQuery.of(context).viewInsets.bottom,
-                left: 24, right: 24, top: 24,
+                left: 24,
+                right: 24,
+                top: 24,
               ),
               child: Form(
                 key: formKey,
@@ -613,55 +787,86 @@ class ExplorePage extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Text('Nueva Carpeta', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                    const Text(
+                      'Nueva Carpeta',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                     const SizedBox(height: 16),
                     TextFormField(
                       controller: nameController,
                       decoration: InputDecoration(
                         labelText: 'Nombre',
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
-                      validator: (v) => v == null || v.trim().isEmpty ? 'Ingresa un nombre' : null,
+                      validator: (v) => v == null || v.trim().isEmpty
+                          ? 'Ingresa un nombre'
+                          : null,
                     ),
                     const SizedBox(height: 16),
-                    const Text('Color de la carpeta', style: TextStyle(fontWeight: FontWeight.w600)),
+                    const Text(
+                      'Color de la carpeta',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
                     const SizedBox(height: 8),
                     SizedBox(
                       height: 50,
                       child: ListView(
                         scrollDirection: Axis.horizontal,
-                        children: [
-                          Colors.blueGrey, Colors.indigo, Colors.teal, 
-                          Colors.brown, Colors.deepOrange, Colors.pink
-                        ].map((c) => GestureDetector(
-                          onTap: () => setState(() => selectedColor = c),
-                          child: Container(
-                            width: 40, height: 40,
-                            margin: const EdgeInsets.only(right: 12),
-                            decoration: BoxDecoration(
-                              color: c,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: selectedColor == c ? Colors.black : Colors.transparent,
-                                width: 2,
-                              ),
-                            ),
-                          ),
-                        )).toList(),
+                        children:
+                            [
+                                  Colors.blueGrey,
+                                  Colors.indigo,
+                                  Colors.teal,
+                                  Colors.brown,
+                                  Colors.deepOrange,
+                                  Colors.pink,
+                                ]
+                                .map(
+                                  (c) => GestureDetector(
+                                    onTap: () =>
+                                        setState(() => selectedColor = c),
+                                    child: Container(
+                                      width: 40,
+                                      height: 40,
+                                      margin: const EdgeInsets.only(right: 12),
+                                      decoration: BoxDecoration(
+                                        color: c,
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: selectedColor == c
+                                              ? Colors.black
+                                              : Colors.transparent,
+                                          width: 2,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                )
+                                .toList(),
                       ),
                     ),
                     const SizedBox(height: 24),
                     FilledButton(
                       onPressed: () {
                         if (formKey.currentState?.validate() ?? false) {
-                          provider.createCollection(nameController.text.trim(), selectedColor);
+                          provider.createCollection(
+                            nameController.text.trim(),
+                            selectedColor,
+                          );
                           Navigator.pop(ctx);
                         }
                       },
                       style: FilledButton.styleFrom(
                         backgroundColor: Colors.black,
                         padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
                       child: const Text('Crear'),
                     ),
@@ -672,14 +877,20 @@ class ExplorePage extends StatelessWidget {
             );
           },
         );
-      }
+      },
     );
   }
 
-  void _showCollectionOptions(BuildContext context, QuotesProvider provider, QuoteCollection collection) {
+  void _showCollectionOptions(
+    BuildContext context,
+    QuotesProvider provider,
+    QuoteCollection collection,
+  ) {
     showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
       builder: (ctx) {
         return SafeArea(
           child: Column(
@@ -687,19 +898,29 @@ class ExplorePage extends StatelessWidget {
             children: [
               ListTile(
                 leading: const Icon(Icons.delete_outline, color: Colors.red),
-                title: const Text('Eliminar carpeta', style: TextStyle(color: Colors.red)),
+                title: const Text(
+                  'Eliminar carpeta',
+                  style: TextStyle(color: Colors.red),
+                ),
                 onTap: () async {
                   Navigator.pop(ctx);
                   final confirm = await showDialog<bool>(
                     context: context,
                     builder: (c) => AlertDialog(
                       title: const Text('¿Eliminar carpeta?'),
-                      content: const Text('Las frases no se eliminarán, solo se borrará la carpeta.'),
+                      content: const Text(
+                        'Las frases no se eliminarán, solo se borrará la carpeta.',
+                      ),
                       actions: [
-                        TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancelar')),
+                        TextButton(
+                          onPressed: () => Navigator.pop(c, false),
+                          child: const Text('Cancelar'),
+                        ),
                         FilledButton(
                           onPressed: () => Navigator.pop(c, true),
-                          style: FilledButton.styleFrom(backgroundColor: Colors.red),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: Colors.red,
+                          ),
                           child: const Text('Eliminar'),
                         ),
                       ],
@@ -738,7 +959,11 @@ class _ListByKeyPage extends StatelessWidget {
         elevation: 0,
       ),
       body: quotes.isEmpty
-          ? const EmptyStateWidget(title: 'Vacío', message: 'No hay frases para mostrar.', icon: Icons.format_quote_rounded)
+          ? const EmptyStateWidget(
+              title: 'Vacío',
+              message: 'No hay frases para mostrar.',
+              icon: Icons.format_quote_rounded,
+            )
           : ListView.builder(
               padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
               itemCount: quotes.length,
@@ -751,7 +976,11 @@ class _ListByKeyPage extends StatelessWidget {
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(20),
                     boxShadow: [
-                      BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 10, offset: const Offset(0, 5)),
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.04),
+                        blurRadius: 10,
+                        offset: const Offset(0, 5),
+                      ),
                     ],
                   ),
                   child: Material(
@@ -762,7 +991,10 @@ class _ListByKeyPage extends StatelessWidget {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (_) => QuoteDetailPage(quote: q, heroTag: 'quote-explore-${q.id}'),
+                            builder: (_) => QuoteDetailPage(
+                              quote: q,
+                              heroTag: 'quote-explore-${q.id}',
+                            ),
                           ),
                         );
                       },
@@ -774,11 +1006,18 @@ class _ListByKeyPage extends StatelessWidget {
                             Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Icon(Icons.format_quote_rounded, color: Colors.black12, size: 32),
+                                const Icon(
+                                  Icons.format_quote_rounded,
+                                  color: Colors.black12,
+                                  size: 32,
+                                ),
                                 const Spacer(),
                                 if (provider.hasReflection(q.id))
                                   Padding(
-                                    padding: const EdgeInsets.only(right: 10, top: 2),
+                                    padding: const EdgeInsets.only(
+                                      right: 10,
+                                      top: 2,
+                                    ),
                                     child: Tooltip(
                                       message: 'Tiene reflexión privada',
                                       child: Icon(
@@ -791,19 +1030,30 @@ class _ListByKeyPage extends StatelessWidget {
                                 IconButton(
                                   padding: EdgeInsets.zero,
                                   constraints: const BoxConstraints(),
-                                  tooltip: isFav ? 'Quitar de favoritos' : 'Agregar a favoritos',
+                                  tooltip: isFav
+                                      ? 'Quitar de favoritos'
+                                      : 'Agregar a favoritos',
                                   icon: Icon(
-                                    isFav ? Icons.favorite : Icons.favorite_border,
-                                    color: isFav ? Colors.redAccent : Colors.black26,
+                                    isFav
+                                        ? Icons.favorite
+                                        : Icons.favorite_border,
+                                    color: isFav
+                                        ? Colors.redAccent
+                                        : Colors.black26,
                                   ),
-                                  onPressed: () => provider.toggleFavorite(q.id),
+                                  onPressed: () =>
+                                      provider.toggleFavorite(q.id),
                                 ),
                               ],
                             ),
                             const SizedBox(height: 8),
                             Text(
                               q.text,
-                              style: const TextStyle(fontSize: 16, height: 1.5, color: Colors.black87),
+                              style: const TextStyle(
+                                fontSize: 16,
+                                height: 1.5,
+                                color: Colors.black87,
+                              ),
                               maxLines: 4,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -811,9 +1061,13 @@ class _ListByKeyPage extends StatelessWidget {
                               const SizedBox(height: 12),
                               Text(
                                 '— ${q.author}',
-                                style: const TextStyle(fontStyle: FontStyle.italic, color: Colors.black54, fontWeight: FontWeight.w500),
+                                style: const TextStyle(
+                                  fontStyle: FontStyle.italic,
+                                  color: Colors.black54,
+                                  fontWeight: FontWeight.w500,
+                                ),
                               ),
-                            ]
+                            ],
                           ],
                         ),
                       ),
@@ -832,8 +1086,19 @@ class EventDetailPage extends StatelessWidget {
 
   String _formatDate(DateTime d) {
     const months = [
-      '', 'ene', 'feb', 'mar', 'abr', 'may', 'jun',
-      'jul', 'ago', 'sep', 'oct', 'nov', 'dic',
+      '',
+      'ene',
+      'feb',
+      'mar',
+      'abr',
+      'may',
+      'jun',
+      'jul',
+      'ago',
+      'sep',
+      'oct',
+      'nov',
+      'dic',
     ];
     return '${d.day} ${months[d.month]} ${d.year}';
   }
@@ -847,7 +1112,10 @@ class EventDetailPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFF9FAFB),
       appBar: AppBar(
-        title: Text(event.title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
+        title: Text(
+          event.title,
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
+        ),
         backgroundColor: const Color(0xFFF9FAFB),
         scrolledUnderElevation: 0,
         elevation: 0,
@@ -879,8 +1147,8 @@ class EventDetailPage extends StatelessWidget {
                     event.isActive
                         ? 'TEMPORADA EN CURSO'
                         : event.isCompleted
-                            ? 'TEMPORADA COMPLETADA'
-                            : 'PRÓXIMA TEMPORADA',
+                        ? 'TEMPORADA COMPLETADA'
+                        : 'PRÓXIMA TEMPORADA',
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
@@ -912,7 +1180,9 @@ class EventDetailPage extends StatelessWidget {
                     child: LinearProgressIndicator(
                       value: event.allQuotes.isEmpty
                           ? 0.0
-                          : (event.unlockedQuotes.length / event.allQuotes.length).clamp(0.0, 1.0),
+                          : (event.unlockedQuotes.length /
+                                    event.allQuotes.length)
+                                .clamp(0.0, 1.0),
                       minHeight: 5,
                       backgroundColor: accent.withValues(alpha: 0.12),
                       color: accent,
@@ -925,7 +1195,8 @@ class EventDetailPage extends StatelessWidget {
 
           final q = event.allQuotes[index - 1];
           final pd = q.publishDate;
-          final isUnlocked = pd == null ||
+          final isUnlocked =
+              pd == null ||
               !DateTime.utc(pd.year, pd.month, pd.day).isAfter(event.todayUtc);
           final dayNum = index;
 
@@ -947,7 +1218,11 @@ class EventDetailPage extends StatelessWidget {
                       color: Colors.grey.shade100,
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(Icons.lock_outline_rounded, size: 18, color: Colors.grey.shade500),
+                    child: Icon(
+                      Icons.lock_outline_rounded,
+                      size: 18,
+                      color: Colors.grey.shade500,
+                    ),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
@@ -956,12 +1231,19 @@ class EventDetailPage extends StatelessWidget {
                       children: [
                         Text(
                           'Día $dayNum de la temporada',
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14.5, color: Colors.black87),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14.5,
+                            color: Colors.black87,
+                          ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           'Disponible el ${_formatDate(pd)}',
-                          style: TextStyle(fontSize: 12.5, color: Colors.grey.shade600),
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: Colors.grey.shade600,
+                          ),
                         ),
                       ],
                     ),
@@ -993,7 +1275,10 @@ class EventDetailPage extends StatelessWidget {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) => QuoteDetailPage(quote: q, heroTag: 'quote-event-${q.id}'),
+                      builder: (_) => QuoteDetailPage(
+                        quote: q,
+                        heroTag: 'quote-event-${q.id}',
+                      ),
                     ),
                   );
                 },
@@ -1005,14 +1290,21 @@ class EventDetailPage extends StatelessWidget {
                       Row(
                         children: [
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
                             decoration: BoxDecoration(
                               color: accent.withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: Text(
                               'Día $dayNum',
-                              style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: accent),
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.bold,
+                                color: accent,
+                              ),
                             ),
                           ),
                           if (provider.hasReflection(q.id)) ...[
@@ -1030,7 +1322,9 @@ class EventDetailPage extends StatelessWidget {
                           IconButton(
                             padding: EdgeInsets.zero,
                             constraints: const BoxConstraints(),
-                            tooltip: isFav ? 'Quitar de favoritos' : 'Agregar a favoritos',
+                            tooltip: isFav
+                                ? 'Quitar de favoritos'
+                                : 'Agregar a favoritos',
                             icon: Icon(
                               isFav ? Icons.favorite : Icons.favorite_border,
                               color: isFav ? Colors.redAccent : Colors.black26,
@@ -1042,13 +1336,21 @@ class EventDetailPage extends StatelessWidget {
                       const SizedBox(height: 10),
                       Text(
                         q.text,
-                        style: const TextStyle(fontSize: 16, height: 1.5, color: Colors.black87),
+                        style: const TextStyle(
+                          fontSize: 16,
+                          height: 1.5,
+                          color: Colors.black87,
+                        ),
                       ),
                       if (q.author.isNotEmpty) ...[
                         const SizedBox(height: 10),
                         Text(
                           '— ${q.author}${q.source != null ? ' · ${q.source}' : ''}',
-                          style: const TextStyle(fontStyle: FontStyle.italic, color: Colors.black54, fontWeight: FontWeight.w500),
+                          style: const TextStyle(
+                            fontStyle: FontStyle.italic,
+                            color: Colors.black54,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                       ],
                     ],

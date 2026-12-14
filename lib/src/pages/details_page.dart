@@ -421,12 +421,18 @@ class QuoteDetailPage extends StatelessWidget {
   ) {
     showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (ctx) {
         return SafeArea(
-          child: StatefulBuilder(
+          top: false,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.of(ctx).size.height * 0.78,
+            ),
+            child: StatefulBuilder(
             builder: (context, setState) {
               final collections = provider.collections;
 
@@ -523,7 +529,8 @@ class QuoteDetailPage extends StatelessWidget {
                   const SizedBox(height: 16),
                 ],
               );
-            },
+              },
+            ),
           ),
         );
       },

@@ -32,7 +32,6 @@ class AdvancedStyleEditor extends StatelessWidget {
   Widget build(BuildContext context) {
     final provider = context.watch<StyleProvider>();
     final style = provider.style;
-    final d = style.design;
     return DefaultTabController(
       length: 5,
       child: SizedBox(
@@ -110,301 +109,7 @@ class AdvancedStyleEditor extends StatelessWidget {
               ),
               Expanded(
                 child: TabBarView(
-                  children: [
-                    _Panel(
-                      children: [
-                        const _Heading('Énfasis de la frase'),
-                        Wrap(
-                          spacing: 8,
-                          children: [
-                            FilterChip(
-                              label: const Text('Negrita'),
-                              selected: d.bold,
-                              onSelected: (v) =>
-                                  provider.updateDesign(d.copyWith(bold: v)),
-                            ),
-                            FilterChip(
-                              label: const Text('Cursiva'),
-                              selected: d.italic,
-                              onSelected: (v) =>
-                                  provider.updateDesign(d.copyWith(italic: v)),
-                            ),
-                            FilterChip(
-                              label: const Text('Subrayado'),
-                              selected: d.underline,
-                              onSelected: (v) => provider.updateDesign(
-                                d.copyWith(underline: v),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const _Heading('Autor'),
-                        SwitchListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: const Text('Mostrar autor y referencia'),
-                          value: d.showAuthor,
-                          onChanged: (v) =>
-                              provider.updateDesign(d.copyWith(showAuthor: v)),
-                        ),
-                        _NumberControl(
-                          label: 'Tamaño del autor',
-                          value: d.authorSize,
-                          min: 8,
-                          max: 30,
-                          onChanged: (v) =>
-                              provider.updateDesign(d.copyWith(authorSize: v)),
-                        ),
-                        _ColorControl(
-                          label: 'Color del autor',
-                          color: d.authorColor ?? style.textColor,
-                          onChanged: (v) =>
-                              provider.updateDesign(d.copyWith(authorColor: v)),
-                        ),
-                        TextButton(
-                          onPressed: () => provider.updateDesign(
-                            d.copyWith(clearAuthorColor: true),
-                          ),
-                          child: const Text('Usar el color de la frase'),
-                        ),
-                      ],
-                    ),
-                    _Panel(
-                      children: [
-                        const _Heading('Posición vertical'),
-                        Wrap(
-                          spacing: 8,
-                          children: [
-                            for (final option in [
-                              (value: -1.0, label: 'Arriba'),
-                              (value: 0.0, label: 'Centro'),
-                              (value: 1.0, label: 'Abajo'),
-                            ])
-                              ChoiceChip(
-                                label: Text(option.label),
-                                selected: d.verticalPosition == option.value,
-                                onSelected: (_) => provider.updateDesign(
-                                  d.copyWith(verticalPosition: option.value),
-                                ),
-                              ),
-                          ],
-                        ),
-                        if (style.aspectRatio == QuoteCardAspectRatio.auto)
-                          const Text(
-                            'Elige un formato fijo para ver la posición vertical.',
-                          ),
-                        const _Heading('Márgenes independientes'),
-                        _NumberControl(
-                          label: 'Margen superior',
-                          value: d.marginTop ?? style.contentPadding,
-                          min: 0,
-                          max: 80,
-                          onChanged: (v) =>
-                              provider.updateDesign(d.copyWith(marginTop: v)),
-                        ),
-                        _NumberControl(
-                          label: 'Margen inferior',
-                          value: d.marginBottom ?? style.contentPadding,
-                          min: 0,
-                          max: 80,
-                          onChanged: (v) => provider.updateDesign(
-                            d.copyWith(marginBottom: v),
-                          ),
-                        ),
-                        _NumberControl(
-                          label: 'Margen izquierdo',
-                          value: d.marginLeft ?? style.contentPadding,
-                          min: 0,
-                          max: 80,
-                          onChanged: (v) =>
-                              provider.updateDesign(d.copyWith(marginLeft: v)),
-                        ),
-                        _NumberControl(
-                          label: 'Margen derecho',
-                          value: d.marginRight ?? style.contentPadding,
-                          min: 0,
-                          max: 80,
-                          onChanged: (v) =>
-                              provider.updateDesign(d.copyWith(marginRight: v)),
-                        ),
-                        TextButton(
-                          onPressed: () => provider.updateDesign(
-                            d.copyWith(clearMargins: true),
-                          ),
-                          child: const Text('Igualar los cuatro márgenes'),
-                        ),
-                        const _Heading('Formato de la imagen'),
-                        Wrap(
-                          spacing: 8,
-                          children: [
-                            for (final item in quoteFormatChoices)
-                              ChoiceChip(
-                                label: Text(item.label),
-                                selected: style.aspectRatio == item.ratio,
-                                onSelected: (_) =>
-                                    provider.setAspectRatio(item.ratio),
-                              ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    _Panel(
-                      children: [
-                        const _Heading('Degradado personalizado'),
-                        SwitchListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: const Text('Usar degradado propio'),
-                          subtitle: const Text(
-                            'Sustituye la imagen de fondo al activarlo.',
-                          ),
-                          value: d.gradientColors != null,
-                          onChanged: (v) => provider.setCustomGradient(
-                            v ? [style.backgroundColor, style.textColor] : null,
-                          ),
-                        ),
-                        if (d.gradientColors != null) ...[
-                          SwitchListTile(
-                            contentPadding: EdgeInsets.zero,
-                            title: const Text('Tres colores'),
-                            value: d.gradientColors!.length == 3,
-                            onChanged: (v) => provider.setCustomGradient(
-                              v
-                                  ? [
-                                      d.gradientColors!.first,
-                                      Color.lerp(
-                                        d.gradientColors!.first,
-                                        d.gradientColors!.last,
-                                        0.5,
-                                      )!,
-                                      d.gradientColors!.last,
-                                    ]
-                                  : [
-                                      d.gradientColors!.first,
-                                      d.gradientColors!.last,
-                                    ],
-                            ),
-                          ),
-                          for (int i = 0; i < d.gradientColors!.length; i++)
-                            _ColorControl(
-                              label: 'Color ${i + 1}',
-                              color: d.gradientColors![i],
-                              onChanged: (color) {
-                                final colors = List<Color>.from(
-                                  d.gradientColors!,
-                                );
-                                colors[i] = color;
-                                provider.setCustomGradient(colors);
-                              },
-                            ),
-                          _NumberControl(
-                            label: 'Dirección del degradado',
-                            value: d.gradientAngle,
-                            min: 0,
-                            max: 360,
-                            suffix: '°',
-                            onChanged: (v) => provider.updateDesign(
-                              d.copyWith(gradientAngle: v),
-                            ),
-                          ),
-                        ],
-                        const _Heading('Ajustes del fondo'),
-                        const Text(
-                          'Estos ajustes afectan al fondo; el texto conserva su color.',
-                        ),
-                        _NumberControl(
-                          label: 'Desenfoque del fondo',
-                          value: d.backgroundBlur,
-                          min: 0,
-                          max: 20,
-                          onChanged: (v) => provider.updateDesign(
-                            d.copyWith(backgroundBlur: v),
-                          ),
-                        ),
-                        _NumberControl(
-                          label: 'Brillo del fondo',
-                          value: d.brightness,
-                          min: -0.5,
-                          max: 0.5,
-                          onChanged: (v) =>
-                              provider.updateDesign(d.copyWith(brightness: v)),
-                        ),
-                        _NumberControl(
-                          label: 'Contraste del fondo',
-                          value: d.contrast,
-                          min: 0.5,
-                          max: 1.5,
-                          onChanged: (v) =>
-                              provider.updateDesign(d.copyWith(contrast: v)),
-                        ),
-                        _NumberControl(
-                          label: 'Saturación del fondo',
-                          value: d.saturation,
-                          min: 0,
-                          max: 2,
-                          onChanged: (v) =>
-                              provider.updateDesign(d.copyWith(saturation: v)),
-                        ),
-                        TextButton(
-                          onPressed: () => provider.updateDesign(
-                            d.copyWith(
-                              backgroundBlur: 0,
-                              brightness: 0,
-                              contrast: 1,
-                              saturation: 1,
-                            ),
-                          ),
-                          child: const Text('Restablecer ajustes del fondo'),
-                        ),
-                      ],
-                    ),
-                    _Panel(
-                      children: [
-                        const _Heading('Marco y esquinas'),
-                        _NumberControl(
-                          label: 'Grosor del marco',
-                          value: d.frameWidth,
-                          min: 0,
-                          max: 8,
-                          onChanged: (v) =>
-                              provider.updateDesign(d.copyWith(frameWidth: v)),
-                        ),
-                        _ColorControl(
-                          label: 'Color del marco',
-                          color: d.frameColor,
-                          onChanged: (v) =>
-                              provider.updateDesign(d.copyWith(frameColor: v)),
-                        ),
-                        _NumberControl(
-                          label: 'Redondeado de esquinas',
-                          value: d.cornerRadius,
-                          min: 0,
-                          max: 40,
-                          onChanged: (v) => provider.updateDesign(
-                            d.copyWith(cornerRadius: v),
-                          ),
-                        ),
-                        const _Heading('Separador decorativo'),
-                        Wrap(
-                          spacing: 8,
-                          children: [
-                            for (final item in [
-                              (value: QuoteDivider.none, label: 'Ninguno'),
-                              (value: QuoteDivider.line, label: 'Línea'),
-                              (value: QuoteDivider.dots, label: 'Puntos'),
-                              (value: QuoteDivider.diamond, label: 'Rombo'),
-                            ])
-                              ChoiceChip(
-                                label: Text(item.label),
-                                selected: d.divider == item.value,
-                                onSelected: (_) => provider.updateDesign(
-                                  d.copyWith(divider: item.value),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    const _SavedStylesPanel(),
-                  ],
+                  children: [...buildStyleEditorPanels(context)],
                 ),
               ),
             ],
@@ -413,6 +118,290 @@ class AdvancedStyleEditor extends StatelessWidget {
       ),
     );
   }
+}
+
+// Shared controls keep the compact editor and standalone view in sync.
+List<Widget> buildStyleEditorPanels(
+  BuildContext context, {
+  bool embedded = false,
+}) {
+  final provider = context.watch<StyleProvider>();
+  final style = provider.style;
+  final d = style.design;
+  return [
+    _Panel(
+      embedded: embedded,
+      children: [
+        const _Heading('Énfasis de la frase'),
+        Wrap(
+          spacing: 8,
+          children: [
+            FilterChip(
+              label: const Text('Negrita'),
+              selected: d.bold,
+              onSelected: (v) => provider.updateDesign(d.copyWith(bold: v)),
+            ),
+            FilterChip(
+              label: const Text('Cursiva'),
+              selected: d.italic,
+              onSelected: (v) => provider.updateDesign(d.copyWith(italic: v)),
+            ),
+            FilterChip(
+              label: const Text('Subrayado'),
+              selected: d.underline,
+              onSelected: (v) =>
+                  provider.updateDesign(d.copyWith(underline: v)),
+            ),
+          ],
+        ),
+        const _Heading('Autor'),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Mostrar autor y referencia'),
+          value: d.showAuthor,
+          onChanged: (v) => provider.updateDesign(d.copyWith(showAuthor: v)),
+        ),
+        _NumberControl(
+          label: 'Tamaño del autor',
+          value: d.authorSize,
+          min: 8,
+          max: 30,
+          onChanged: (v) => provider.updateDesign(d.copyWith(authorSize: v)),
+        ),
+        _ColorControl(
+          label: 'Color del autor',
+          color: d.authorColor ?? style.textColor,
+          onChanged: (v) => provider.updateDesign(d.copyWith(authorColor: v)),
+        ),
+        TextButton(
+          onPressed: () =>
+              provider.updateDesign(d.copyWith(clearAuthorColor: true)),
+          child: const Text('Usar el color de la frase'),
+        ),
+      ],
+    ),
+    _Panel(
+      embedded: embedded,
+      children: [
+        const _Heading('Posición vertical'),
+        Wrap(
+          spacing: 8,
+          children: [
+            for (final option in [
+              (value: -1.0, label: 'Arriba'),
+              (value: 0.0, label: 'Centro'),
+              (value: 1.0, label: 'Abajo'),
+            ])
+              ChoiceChip(
+                label: Text(option.label),
+                selected: d.verticalPosition == option.value,
+                onSelected: (_) => provider.updateDesign(
+                  d.copyWith(verticalPosition: option.value),
+                ),
+              ),
+          ],
+        ),
+        if (style.aspectRatio == QuoteCardAspectRatio.auto)
+          const Text('Elige un formato fijo para ver la posición vertical.'),
+        const _Heading('Márgenes independientes'),
+        _NumberControl(
+          label: 'Margen superior',
+          value: d.marginTop ?? style.contentPadding,
+          min: 0,
+          max: 80,
+          onChanged: (v) => provider.updateDesign(d.copyWith(marginTop: v)),
+        ),
+        _NumberControl(
+          label: 'Margen inferior',
+          value: d.marginBottom ?? style.contentPadding,
+          min: 0,
+          max: 80,
+          onChanged: (v) => provider.updateDesign(d.copyWith(marginBottom: v)),
+        ),
+        _NumberControl(
+          label: 'Margen izquierdo',
+          value: d.marginLeft ?? style.contentPadding,
+          min: 0,
+          max: 80,
+          onChanged: (v) => provider.updateDesign(d.copyWith(marginLeft: v)),
+        ),
+        _NumberControl(
+          label: 'Margen derecho',
+          value: d.marginRight ?? style.contentPadding,
+          min: 0,
+          max: 80,
+          onChanged: (v) => provider.updateDesign(d.copyWith(marginRight: v)),
+        ),
+        TextButton(
+          onPressed: () =>
+              provider.updateDesign(d.copyWith(clearMargins: true)),
+          child: const Text('Igualar los cuatro márgenes'),
+        ),
+        const _Heading('Formato de la imagen'),
+        Wrap(
+          spacing: 8,
+          children: [
+            for (final item in quoteFormatChoices)
+              ChoiceChip(
+                label: Text(item.label),
+                selected: style.aspectRatio == item.ratio,
+                onSelected: (_) => provider.setAspectRatio(item.ratio),
+              ),
+          ],
+        ),
+      ],
+    ),
+    _Panel(
+      embedded: embedded,
+      children: [
+        const _Heading('Degradado personalizado'),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Usar degradado propio'),
+          subtitle: const Text('Sustituye la imagen de fondo al activarlo.'),
+          value: d.gradientColors != null,
+          onChanged: (v) => provider.setCustomGradient(
+            v ? [style.backgroundColor, style.textColor] : null,
+          ),
+        ),
+        if (d.gradientColors != null) ...[
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Tres colores'),
+            value: d.gradientColors!.length == 3,
+            onChanged: (v) => provider.setCustomGradient(
+              v
+                  ? [
+                      d.gradientColors!.first,
+                      Color.lerp(
+                        d.gradientColors!.first,
+                        d.gradientColors!.last,
+                        0.5,
+                      )!,
+                      d.gradientColors!.last,
+                    ]
+                  : [d.gradientColors!.first, d.gradientColors!.last],
+            ),
+          ),
+          for (int i = 0; i < d.gradientColors!.length; i++)
+            _ColorControl(
+              label: 'Color ${i + 1}',
+              color: d.gradientColors![i],
+              onChanged: (color) {
+                final colors = List<Color>.from(d.gradientColors!);
+                colors[i] = color;
+                provider.setCustomGradient(colors);
+              },
+            ),
+          _NumberControl(
+            label: 'Dirección del degradado',
+            value: d.gradientAngle,
+            min: 0,
+            max: 360,
+            suffix: '°',
+            onChanged: (v) =>
+                provider.updateDesign(d.copyWith(gradientAngle: v)),
+          ),
+        ],
+        const _Heading('Ajustes del fondo'),
+        const Text(
+          'Estos ajustes afectan al fondo; el texto conserva su color.',
+        ),
+        _NumberControl(
+          label: 'Desenfoque del fondo',
+          value: d.backgroundBlur,
+          min: 0,
+          max: 20,
+          onChanged: (v) =>
+              provider.updateDesign(d.copyWith(backgroundBlur: v)),
+        ),
+        _NumberControl(
+          label: 'Brillo del fondo',
+          value: d.brightness,
+          min: -0.5,
+          max: 0.5,
+          onChanged: (v) => provider.updateDesign(d.copyWith(brightness: v)),
+        ),
+        _NumberControl(
+          label: 'Contraste del fondo',
+          value: d.contrast,
+          min: 0.5,
+          max: 1.5,
+          onChanged: (v) => provider.updateDesign(d.copyWith(contrast: v)),
+        ),
+        _NumberControl(
+          label: 'Saturación del fondo',
+          value: d.saturation,
+          min: 0,
+          max: 2,
+          onChanged: (v) => provider.updateDesign(d.copyWith(saturation: v)),
+        ),
+        TextButton(
+          onPressed: () => provider.updateDesign(
+            d.copyWith(
+              backgroundBlur: 0,
+              brightness: 0,
+              contrast: 1,
+              saturation: 1,
+            ),
+          ),
+          child: const Text('Restablecer ajustes del fondo'),
+        ),
+      ],
+    ),
+    _Panel(
+      embedded: embedded,
+      children: [
+        const _Heading('Marco y esquinas'),
+        _NumberControl(
+          label: 'Grosor del marco',
+          value: d.frameWidth,
+          min: 0,
+          max: 8,
+          onChanged: (v) => provider.updateDesign(d.copyWith(frameWidth: v)),
+        ),
+        _ColorControl(
+          label: 'Color del marco',
+          color: d.frameColor,
+          onChanged: (v) => provider.updateDesign(d.copyWith(frameColor: v)),
+        ),
+        _NumberControl(
+          label: 'Redondeado de esquinas',
+          value: d.cornerRadius,
+          min: 0,
+          max: 40,
+          onChanged: (v) => provider.updateDesign(d.copyWith(cornerRadius: v)),
+        ),
+        const _Heading('Separador decorativo'),
+        Wrap(
+          spacing: 8,
+          children: [
+            for (final item in [
+              (value: QuoteDivider.none, label: 'Ninguno'),
+              (value: QuoteDivider.line, label: 'Línea'),
+              (value: QuoteDivider.dots, label: 'Puntos'),
+              (value: QuoteDivider.diamond, label: 'Rombo'),
+            ])
+              ChoiceChip(
+                label: Text(item.label),
+                selected: d.divider == item.value,
+                onSelected: (_) =>
+                    provider.updateDesign(d.copyWith(divider: item.value)),
+              ),
+          ],
+        ),
+      ],
+    ),
+    _SavedStylesPanel(embedded: embedded),
+  ];
+}
+
+class StyleEditorControls extends StatelessWidget {
+  final int section;
+  const StyleEditorControls({super.key, required this.section});
+  @override
+  Widget build(BuildContext context) =>
+      buildStyleEditorPanels(context, embedded: true)[section];
 }
 
 const quoteFormatChoices = [
@@ -425,10 +414,16 @@ const quoteFormatChoices = [
 
 class _Panel extends StatelessWidget {
   final List<Widget> children;
-  const _Panel({required this.children});
+  final bool embedded;
+  const _Panel({required this.children, this.embedded = false});
   @override
-  Widget build(BuildContext context) =>
-      ListView(padding: const EdgeInsets.all(20), children: children);
+  Widget build(BuildContext context) => embedded
+      ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: children)
+      : ListView(
+          primary: false,
+          padding: const EdgeInsets.all(20),
+          children: children,
+        );
 }
 
 class _Heading extends StatelessWidget {
@@ -439,7 +434,7 @@ class _Heading extends StatelessWidget {
     padding: const EdgeInsets.only(top: 16, bottom: 12),
     child: Text(
       text,
-      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
     ),
   );
 }
@@ -536,7 +531,8 @@ class _ColorControl extends StatelessWidget {
 }
 
 class _SavedStylesPanel extends StatefulWidget {
-  const _SavedStylesPanel();
+  final bool embedded;
+  const _SavedStylesPanel({this.embedded = false});
   @override
   State<_SavedStylesPanel> createState() => _SavedStylesPanelState();
 }
@@ -554,6 +550,7 @@ class _SavedStylesPanelState extends State<_SavedStylesPanel> {
   Widget build(BuildContext context) {
     final provider = context.watch<StyleProvider>();
     return _Panel(
+      embedded: widget.embedded,
       children: [
         const _Heading('Guardar el diseño actual'),
         TextField(

@@ -6,6 +6,11 @@ import 'advanced_style_editor.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 
 TextStyle _safeGetFont(String family, [TextStyle? textStyle]) {
+  // Preview bundled faces without downloading every font in the carousel.
+  // The card loads the remaining families when the user selects them.
+  if (!const ['Lato', 'Pacifico', 'Anton', 'Lobster'].contains(family)) {
+    return textStyle ?? const TextStyle();
+  }
   try {
     return GoogleFonts.getFont(family, textStyle: textStyle);
   } catch (_) {
@@ -22,297 +27,270 @@ class ModernStyleEditor extends StatefulWidget {
 
 class _ModernStyleEditorState extends State<ModernStyleEditor> {
   int _selectedIndex = 0;
-
-  final List<Map<String, dynamic>> _categories = [
-    {'icon': Icons.text_fields, 'label': 'Texto'},
-    {'icon': Icons.format_paint, 'label': 'Fondo'},
-    {'icon': Icons.space_bar, 'label': 'Espacio'},
-    {'icon': Icons.auto_awesome, 'label': 'Efectos'},
-    {'icon': Icons.restart_alt, 'label': 'Reset'},
+  static const _categories = [
+    (
+      icon: Icons.text_fields_rounded,
+      label: 'Texto',
+      title: 'Dale voz a tu frase',
+    ),
+    (
+      icon: Icons.format_paint_outlined,
+      label: 'Fondo',
+      title: 'Un fondo que acompañe',
+    ),
+    (
+      icon: Icons.space_dashboard_outlined,
+      label: 'Espacio',
+      title: 'Encuentra el equilibrio',
+    ),
+    (
+      icon: Icons.auto_awesome_outlined,
+      label: 'Efectos',
+      title: 'Los pequeños detalles',
+    ),
+    (
+      icon: Icons.bookmark_border_rounded,
+      label: 'Estilos',
+      title: 'Tu colección de estilos',
+    ),
   ];
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const _QuickFormatAndPresetsBar(),
-
-        // Submenu Area (Animated)
-        AnimatedContainer(
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeInOut,
-          height: _selectedIndex == -1 ? 0 : 185, // Height for submenu
-          margin: const EdgeInsets.only(bottom: 12, left: 16, right: 16),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.1),
-                blurRadius: 20,
-                offset: const Offset(0, 10),
-              ),
-            ],
-          ),
-          child: _selectedIndex == -1
-              ? null
-              : ClipRRect(
-                  borderRadius: BorderRadius.circular(20),
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 300),
-                    transitionBuilder: (child, animation) {
-                      return FadeTransition(
-                        opacity: animation,
-                        child: SlideTransition(
-                          position: Tween<Offset>(
-                            begin: const Offset(0.0, 0.2),
-                            end: Offset.zero,
-                          ).animate(animation),
-                          child: child,
-                        ),
-                      );
-                    },
-                    child: _buildSubmenuContent(_selectedIndex),
-                  ),
-                ),
-        ),
-
-        // Bottom Bar (Categories)
-        Container(
-          margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(30),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.1),
-                blurRadius: 10,
-                offset: const Offset(0, 5),
-              ),
-            ],
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: List.generate(_categories.length, (index) {
-              final isSelected = _selectedIndex == index;
-              final cat = _categories[index];
-              return GestureDetector(
-                onTap: () {
-                  if (cat['label'] == 'Reset') {
-                    // Show confirmation dialog
-                    showDialog(
-                      context: context,
-                      builder: (context) => AlertDialog(
-                        backgroundColor: Colors.white,
-                        title: const Text(
-                          'Resetear estilo',
-                          style: TextStyle(color: Colors.black),
-                        ),
-                        content: const Text(
-                          '¿Estás seguro de que deseas resetear el estilo de la tarjeta a su estado original?',
-                          style: TextStyle(color: Colors.black87),
-                        ),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.of(context).pop(),
-                            style: TextButton.styleFrom(
-                              foregroundColor: Colors.black,
-                            ),
-                            child: const Text('Cancelar'),
-                          ),
-                          FilledButton(
-                            onPressed: () {
-                              Navigator.of(context).pop();
-                              context.read<StyleProvider>().resetStyle();
-                            },
-                            style: FilledButton.styleFrom(
-                              backgroundColor: Colors.black,
-                              foregroundColor: Colors.white,
-                            ),
-                            child: const Text('Resetear'),
-                          ),
-                        ],
-                      ),
-                    );
-                    return;
-                  }
-                  setState(() {
-                    if (_selectedIndex == index) {
-                      // Toggle off if tapping same
-                      // _selectedIndex = -1;
-                      // User probably wants to keep it open, but let's keep it simple
-                    } else {
-                      _selectedIndex = index;
-                    }
-                  });
-                },
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  padding: EdgeInsets.symmetric(
-                    horizontal: isSelected ? 16 : 12,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: isSelected ? Colors.black : Colors.transparent,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        cat['icon'],
-                        color: isSelected ? Colors.white : Colors.grey,
-                        size: 24,
-                      ),
-                      if (isSelected) ...[
-                        const SizedBox(width: 8),
-                        Text(
-                          cat['label'],
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              );
-            }),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildSubmenuContent(int index) {
-    // Key is important for AnimatedSwitcher
-    switch (index) {
-      case 0:
-        return _TextSubmenu(key: const ValueKey(0));
-      case 1:
-        return _BackgroundSubmenu(key: const ValueKey(1));
-      case 2:
-        return _SpacingSubmenu(key: const ValueKey(2));
-      case 3:
-        return _EffectsSubmenu(key: const ValueKey(3));
-      default:
-        return const SizedBox.shrink();
-    }
-  }
-}
-
-// --- Quick Format & Presets Bar ---
-
-class _QuickFormatAndPresetsBar extends StatelessWidget {
-  const _QuickFormatAndPresetsBar();
-
-  @override
-  Widget build(BuildContext context) {
     final provider = context.watch<StyleProvider>();
-    return Container(
-      margin: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
+    final theme = Theme.of(context);
+    return Theme(
+      data: theme.copyWith(
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF32505A),
+          brightness: Brightness.light,
+          primary: const Color(0xFF202728),
+          surface: Colors.white,
+        ),
+        textTheme: theme.textTheme.apply(
+          bodyColor: const Color(0xFF202728),
+          displayColor: const Color(0xFF202728),
+        ),
+        sliderTheme: theme.sliderTheme.copyWith(
+          activeTrackColor: const Color(0xFF32505A),
+          thumbColor: const Color(0xFF32505A),
+          inactiveTrackColor: const Color(0xFFE8ECEB),
+          trackHeight: 3,
+        ),
+        chipTheme: theme.chipTheme.copyWith(
+          backgroundColor: const Color(0xFFF4F5F3),
+          selectedColor: const Color(0xFFE0E9E5),
+          side: BorderSide.none,
+          showCheckmark: false,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
           ),
-        ],
+          labelStyle: theme.textTheme.labelLarge?.copyWith(
+            fontSize: 12,
+            color: const Color(0xFF202728),
+          ),
+        ),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            children: [
-              const Text(
-                'Formato',
-                style: TextStyle(fontSize: 11.5, color: Colors.black54),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      for (final item in quoteFormatChoices)
-                        Padding(
-                          padding: const EdgeInsets.only(right: 4),
-                          child: ChoiceChip(
-                            label: Text(
-                              item.label,
-                              style: const TextStyle(fontSize: 11),
+          Container(
+            margin: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: const Color(0xFFE7EAE7)),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Material(
+              color: Colors.transparent,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(18, 4, 6, 0),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            _categories[_selectedIndex].title,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF687773),
                             ),
-                            selected: provider.style.aspectRatio == item.ratio,
-                            visualDensity: VisualDensity.compact,
-                            onSelected: (_) =>
-                                provider.setAspectRatio(item.ratio),
                           ),
                         ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-          SizedBox(
-            height: 32,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: StyleProvider.presets.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 6),
-              itemBuilder: (context, index) {
-                final preset = StyleProvider.presets[index];
-                return ActionChip(
-                  visualDensity: VisualDensity.compact,
-                  avatar: CircleAvatar(
-                    backgroundColor: preset.style.backgroundColor,
-                    child: Icon(
-                      Icons.format_quote,
-                      size: 12,
-                      color: preset.style.textColor,
+                        IconButton(
+                          tooltip: 'Deshacer',
+                          icon: const Icon(Icons.undo_rounded, size: 19),
+                          onPressed: provider.canUndo ? provider.undo : null,
+                        ),
+                        IconButton(
+                          tooltip: 'Rehacer',
+                          icon: const Icon(Icons.redo_rounded, size: 19),
+                          onPressed: provider.canRedo ? provider.redo : null,
+                        ),
+                        IconButton(
+                          tooltip: 'Restablecer estilo',
+                          icon: const Icon(Icons.restart_alt_rounded, size: 19),
+                          onPressed: () => _resetStyle(context),
+                        ),
+                      ],
                     ),
                   ),
-                  label: Text(
-                    preset.name,
-                    style: const TextStyle(fontSize: 11),
+                  SizedBox(
+                    height: (MediaQuery.sizeOf(context).height * 0.27).clamp(
+                      145.0,
+                      245.0,
+                    ),
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 180),
+                      child: _buildSubmenuContent(_selectedIndex),
+                    ),
                   ),
-                  onPressed: () => provider.applyPreset(preset),
-                );
-              },
+                ],
+              ),
             ),
           ),
-          Row(
-            children: [
-              IconButton(
-                tooltip: 'Deshacer',
-                visualDensity: VisualDensity.compact,
-                icon: const Icon(Icons.undo, size: 20),
-                onPressed: provider.canUndo ? provider.undo : null,
-              ),
-              IconButton(
-                tooltip: 'Rehacer',
-                visualDensity: VisualDensity.compact,
-                icon: const Icon(Icons.redo, size: 20),
-                onPressed: provider.canRedo ? provider.redo : null,
-              ),
-              const Spacer(),
-              TextButton.icon(
-                onPressed: () => AdvancedStyleEditor.show(context),
-                icon: const Icon(Icons.tune, size: 18),
-                label: const Text('Más edición'),
-              ),
-            ],
+          Container(
+            margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(30),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.05),
+                  blurRadius: 16,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Row(
+              children: List.generate(_categories.length, (index) {
+                final selected = _selectedIndex == index;
+                final category = _categories[index];
+                return Expanded(
+                  child: Semantics(
+                    selected: selected,
+                    child: Material(
+                      color: selected
+                          ? const Color(0xFF202728)
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(24),
+                      child: InkWell(
+                        key: ValueKey('editor-category-$index'),
+                        borderRadius: BorderRadius.circular(24),
+                        onTap: () => setState(() => _selectedIndex = index),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 9),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                category.icon,
+                                size: 21,
+                                color: selected
+                                    ? Colors.white
+                                    : const Color(0xFF7E8986),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                category.label,
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w600,
+                                  color: selected
+                                      ? Colors.white
+                                      : const Color(0xFF7E8986),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }),
+            ),
           ),
         ],
       ),
+    );
+  }
+
+  Future<void> _resetStyle(BuildContext context) async {
+    final provider = context.read<StyleProvider>();
+    final reset = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Restablecer estilo'),
+        content: const Text('La tarjeta volverá a su diseño original.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Restablecer'),
+          ),
+        ],
+      ),
+    );
+    if (reset == true && mounted) provider.resetStyle();
+  }
+
+  Widget _buildSubmenuContent(int index) => switch (index) {
+    0 => const _TextSubmenu(key: ValueKey(0)),
+    1 => const _BackgroundSubmenu(key: ValueKey(1)),
+    2 => const _SpacingSubmenu(key: ValueKey(2)),
+    3 => const _EffectsSubmenu(key: ValueKey(3)),
+    _ => const _StylesSubmenu(key: ValueKey(4)),
+  };
+}
+
+class _StylesSubmenu extends StatelessWidget {
+  const _StylesSubmenu({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final provider = context.watch<StyleProvider>();
+    return ListView(
+      key: const PageStorageKey('editor-styles'),
+      padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
+      children: [
+        const Text(
+          'INSPIRACIÓN',
+          style: TextStyle(
+            fontSize: 10,
+            letterSpacing: 1.5,
+            color: Color(0xFF687773),
+          ),
+        ),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final preset in StyleProvider.presets)
+              ActionChip(
+                avatar: CircleAvatar(
+                  backgroundColor: preset.style.backgroundColor,
+                  child: Icon(
+                    Icons.format_quote,
+                    size: 13,
+                    color: preset.style.textColor,
+                  ),
+                ),
+                label: Text(preset.name),
+                onPressed: () => provider.applyPreset(preset),
+              ),
+          ],
+        ),
+        const StyleEditorControls(section: 4),
+      ],
     );
   }
 }
@@ -342,6 +320,7 @@ class _TextSubmenu extends StatelessWidget {
     ];
 
     return ListView(
+      key: const PageStorageKey('editor-section-0'),
       padding: const EdgeInsets.all(16),
       children: [
         Text(
@@ -465,6 +444,7 @@ class _TextSubmenu extends StatelessWidget {
           activeColor: Colors.black,
           onChanged: provider.setFontSize,
         ),
+        const StyleEditorControls(section: 0),
       ],
     );
   }
@@ -484,6 +464,7 @@ class _BackgroundSubmenuState extends State<_BackgroundSubmenu> {
     final hasImage = provider.style.backgroundImagePath != null;
 
     return ListView(
+      key: const PageStorageKey('editor-section-2'),
       padding: const EdgeInsets.all(16),
       children: [
         Row(
@@ -557,6 +538,7 @@ class _BackgroundSubmenuState extends State<_BackgroundSubmenu> {
           activeColor: Colors.black,
           onChanged: (val) => provider.setOpacity(val),
         ),
+        const StyleEditorControls(section: 2),
       ],
     );
   }
@@ -569,29 +551,31 @@ class _SpacingSubmenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final provider = context.watch<StyleProvider>();
     return ListView(
+      key: const PageStorageKey('editor-section-1'),
       padding: const EdgeInsets.all(16),
       children: [
         _SliderRow(
-          label: 'Relleno',
+          label: 'Margen general',
           value: provider.style.contentPadding,
           min: 0.0,
           max: 64.0,
           onChanged: provider.setContentPadding,
         ),
         _SliderRow(
-          label: 'Altura Línea',
+          label: 'Interlineado',
           value: provider.style.lineHeight,
           min: 1.0,
           max: 3.0,
           onChanged: provider.setLineHeight,
         ),
         _SliderRow(
-          label: 'Espacio Letras',
+          label: 'Espacio entre letras',
           value: provider.style.letterSpacing,
           min: -2.0,
           max: 10.0,
           onChanged: provider.setLetterSpacing,
         ),
+        const StyleEditorControls(section: 1),
       ],
     );
   }
@@ -607,6 +591,7 @@ class _EffectsSubmenu extends StatelessWidget {
     final outlineColor = provider.style.textOutlineColor;
 
     return ListView(
+      key: const PageStorageKey('editor-section-3'),
       padding: const EdgeInsets.all(16),
       children: [
         Row(
@@ -708,6 +693,7 @@ class _EffectsSubmenu extends StatelessWidget {
             onChanged: provider.setTextOutlineWidth,
           ),
         ],
+        const StyleEditorControls(section: 3),
       ],
     );
   }
